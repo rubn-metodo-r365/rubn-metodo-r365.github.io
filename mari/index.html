@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis cuentas</title>
+<meta name="theme-color" content="#F6F0EB">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mis cuentas">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icono-32.png">
+<style>
+  html,body{margin:0;height:100%;background:#F6F0EB;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#F6F0EB}
+  #carga{position:fixed;inset:0;display:grid;place-items:center;background:#F6F0EB;transition:opacity .35s}
+  #carga img{width:112px;height:112px;border-radius:26px;box-shadow:0 6px 18px rgba(60,40,20,.1)}
+  #carga.fuera{opacity:0;pointer-events:none}
+  .msg{position:fixed;inset:0;display:grid;place-items:center;padding:32px;color:#2E2A27;text-align:center;font-size:17px;line-height:1.45}
+  #instalar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;color:#2E2A27;border:1.5px solid #633B17;border-radius:16px;padding:14px 44px 14px 14px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px rgba(60,40,20,.2)}
+  #instalar b{display:block;margin-bottom:4px;font-size:15px}
+  #instalar .k{color:#633B17;font-weight:700}
+  #instalar button{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:#F6F0EB;color:#633B17;font-size:18px;line-height:1;cursor:pointer}
+</style>
+</head>
+<body>
+<iframe id="app" title="Mis cuentas" allow="camera; clipboard-write" hidden></iframe>
+<div id="carga"><img src="icono-180.png" alt=""></div>
+<script>
+(function () {
+  // Dirección /exec de la app en Google Apps Script
+  var EXEC = 'https://script.google.com/macros/s/AKfycbwOE6AY0pPVnlYcKi9d97hIWS95Sp7U3zobbBxbBdo079DuUuf6apjkCUmHjPBmNOv7ew/exec';
+  var K = 'mari-cuentas-k';
+  var q = new URLSearchParams(location.search);
+  var k = (q.get('k') || '').trim();
+  try {
+    if (k) localStorage.setItem(K, k);
+    else k = localStorage.getItem(K) || '';
+  } catch (e) {}
+  var carga = document.getElementById('carga');
+  if (!k) {
+    carga.remove();
+    document.body.insertAdjacentHTML('beforeend', '<div class="msg">No encuentro tu enlace.<br><br>Ábrelo de nuevo desde el mensaje que te mandaron y vuelve a añadir la app a tu pantalla de inicio.</div>');
+    return;
+  }
+  // que la dirección guardada en la pantalla de inicio lleve siempre la clave
+  if (!q.get('k')) history.replaceState(null, '', location.pathname + '?k=' + encodeURIComponent(k));
+
+  var f = document.getElementById('app');
+  f.onload = function () { f.hidden = false; carga.classList.add('fuera'); setTimeout(function () { carga.remove(); }, 400); };
+  f.src = EXEC + '?k=' + encodeURIComponent(k) + '&portal=1';
+  setTimeout(function () { if (f.hidden) f.onload(); }, 12000);
+
+  var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  var visto; try { visto = localStorage.getItem('mari-instalar-visto'); } catch (e) {}
+  if (!app && !visto) {
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var paso = ios
+      ? 'Toca <span class="k">Compartir</span> (el cuadrado con la flecha ↑) y luego <span class="k">Añadir a pantalla de inicio</span>.'
+      : 'Toca el menú <span class="k">⋮</span> del navegador y luego <span class="k">Añadir a pantalla de inicio</span> (o <span class="k">Instalar app</span>).';
+    setTimeout(function () {
+      document.body.insertAdjacentHTML('beforeend',
+        '<div id="instalar" role="dialog"><b>Tenla como una app 📲</b>' + paso + '<button type="button" aria-label="Cerrar">×</button></div>');
+      document.querySelector('#instalar button').onclick = function () {
+        document.getElementById('instalar').remove();
+        try { localStorage.setItem('mari-instalar-visto', '1'); } catch (e) {}
+      };
+    }, 2500);
+  }
+})();
+</script>
+</body>
+</html>

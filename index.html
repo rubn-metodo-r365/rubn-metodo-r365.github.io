@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Método R365</title>
+<meta name="theme-color" content="#2D31B2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Método R365">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="robots" content="noindex">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icono-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  html,body{margin:0;height:100%;background:#2D31B2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0D0F14}
+  #carga{position:fixed;inset:0;display:grid;place-items:center;background:#2D31B2;transition:opacity .35s}
+  #carga img{width:112px;height:112px;border-radius:26px}
+  #carga.fuera{opacity:0;pointer-events:none}
+  .msg{position:fixed;inset:0;display:grid;place-items:center;padding:32px;color:#fff;text-align:center;font-size:17px;line-height:1.45}
+  #instalar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#0D0F14;color:#E9ECF2;border:1px solid #777AE2;border-radius:16px;padding:14px 44px 14px 14px;font-size:14px;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  #instalar b{color:#fff;display:block;margin-bottom:4px;font-size:15px}
+  #instalar .k{color:#D4CE57;font-weight:700}
+  #instalar button{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:#232733;color:#fff;font-size:18px;line-height:1;cursor:pointer}
+</style>
+</head>
+<body>
+<iframe id="app" title="Método R365" allow="clipboard-write; web-share" hidden></iframe>
+<div id="carga"><img src="icono-180.png" alt=""></div>
+<script>
+(function () {
+  // Dirección /exec de la app en Google Apps Script
+  var EXEC = 'https://script.google.com/macros/s/AKfycbytXIVs0P5-MRdONR1Gch1gVGe0CE68R8Fon7avKdrg6I7LkgxHBrIIjGwRgh7Sd664pw/exec';
+  var K = 'r365-cliente';
+  var q = new URLSearchParams(location.search);
+  var cod = (q.get('cliente') || '').trim();
+  try {
+    if (cod) localStorage.setItem(K, cod);           // recuerda el código (Android abre la app sin él)
+    else cod = localStorage.getItem(K) || '';
+  } catch (e) {}
+  var carga = document.getElementById('carga');
+  if (!cod) {
+    carga.remove();
+    document.body.insertAdjacentHTML('beforeend', '<div class="msg">Este enlace no es válido.<br>Pídele a Rubén tu enlace personal.</div>');
+    return;
+  }
+  // que la dirección guardada en la pantalla de inicio lleve siempre el código del cliente
+  if (!q.get('cliente')) history.replaceState(null, '', location.pathname + '?cliente=' + encodeURIComponent(cod));
+
+  var f = document.getElementById('app');
+  f.onload = function () { f.hidden = false; carga.classList.add('fuera'); setTimeout(function () { carga.remove(); }, 400); };
+  f.src = EXEC + '?cliente=' + encodeURIComponent(cod) + '&portal=1';
+  setTimeout(function () { if (f.hidden) f.onload(); }, 12000);
+
+  // Abierta en el navegador (aún no está en la pantalla de inicio): explica cómo añadirla, una vez
+  var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  var visto; try { visto = localStorage.getItem('r365-instalar-visto'); } catch (e) {}
+  if (!app && !visto) {
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var paso = ios
+      ? 'Toca <span class="k">Compartir</span> (el cuadrado con la flecha ↑) y luego <span class="k">Añadir a pantalla de inicio</span>.'
+      : 'Toca el menú <span class="k">⋮</span> del navegador y luego <span class="k">Añadir a pantalla de inicio</span> (o <span class="k">Instalar app</span>).';
+    setTimeout(function () {
+      document.body.insertAdjacentHTML('beforeend',
+        '<div id="instalar" role="dialog"><b>Tenla como una app 📲</b>' + paso +
+        '<br>Si ya tenías el icono antiguo, puedes borrarlo.<button type="button" aria-label="Cerrar">×</button></div>');
+      document.querySelector('#instalar button').onclick = function () {
+        document.getElementById('instalar').remove();
+        try { localStorage.setItem('r365-instalar-visto', '1'); } catch (e) {}
+      };
+    }, 2500);
+  }
+})();
+</script>
+</body>
+</html>

@@ -13,7 +13,6 @@
 <link rel="apple-touch-icon" href="icono-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icono-32.png">
-<link rel="manifest" href="manifest.webmanifest">
 <style>
   html,body{margin:0;height:100%;background:#2D31B2;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden}
   #app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0D0F14}
@@ -44,7 +43,7 @@
   var carga = document.getElementById('carga');
   if (!cod) {
     carga.remove();
-    document.body.insertAdjacentHTML('beforeend', '<div class="msg">Este enlace no es válido.<br>Pídele a Rubén tu enlace personal.</div>');
+    document.body.insertAdjacentHTML('beforeend', '<div class="msg">No encuentro tu enlace personal.<br><br>Ábrelo de nuevo desde el mensaje de Rubén o desde tu hoja (Bienvenida y FAQ) y vuelve a añadir la app a tu pantalla de inicio.</div>');
     return;
   }
   // que la dirección guardada en la pantalla de inicio lleve siempre el código del cliente

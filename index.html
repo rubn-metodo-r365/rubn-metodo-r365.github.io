@@ -87,6 +87,22 @@
     if (d.r365 === 'libre-leer' && ev.source) { var t = null; try { t = localStorage.getItem(KL); } catch (e) {} ev.source.postMessage({ r365: 'libre', id: d.id, datos: t }, ev.origin); }
   });
 
+  // Cronómetro de la sesión de los días programados: misma copia, por la misma razón
+  window.addEventListener('message', function (ev) {
+    var d = ev.data, KC = 'r365-ses-' + cod;
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin) || !d) return;
+    if (d.r365 === 'ses-guardar' && typeof d.datos === 'string' && d.datos.length < 5000) { try { localStorage.setItem(KC, d.datos); } catch (e) {} }
+    if (d.r365 === 'ses-leer' && ev.source) { var t = null; try { t = localStorage.getItem(KC); } catch (e) {} ev.source.postMessage({ r365: 'ses', datos: t }, ev.origin); }
+  });
+
+  // Lo apuntado sin cobertura que aún no ha llegado al Excel: misma copia; al volver, la app lo recupera y lo envía
+  window.addEventListener('message', function (ev) {
+    var d = ev.data, KQ = 'r365-cola-' + cod;
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin) || !d) return;
+    if (d.r365 === 'cola-guardar' && typeof d.datos === 'string' && d.datos.length < 200000) { try { localStorage.setItem(KQ, d.datos); } catch (e) {} }
+    if (d.r365 === 'cola-leer' && ev.source) { var t = null; try { t = localStorage.getItem(KQ); } catch (e) {} ev.source.postMessage({ r365: 'cola', datos: t }, ev.origin); }
+  });
+
   // Abierta en el navegador (aún no está en la pantalla de inicio): explica cómo añadirla, una vez
   var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
   var visto; try { visto = localStorage.getItem('r365-instalar-visto'); } catch (e) {}

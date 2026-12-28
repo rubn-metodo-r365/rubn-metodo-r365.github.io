@@ -78,6 +78,15 @@
     document.body.appendChild(caja);
   });
 
+  // Entreno libre en marcha: el iPhone borra lo que la app guarda dentro del marco de Google al cerrarla,
+  // así que se guarda aquí, en la página del icono, y se le devuelve al volver a abrir.
+  window.addEventListener('message', function (ev) {
+    var d = ev.data, KL = 'r365-libre-' + cod;
+    if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(ev.origin) || !d) return;
+    if (d.r365 === 'libre-guardar' && typeof d.datos === 'string' && d.datos.length < 60000) { try { localStorage.setItem(KL, d.datos); } catch (e) {} }
+    if (d.r365 === 'libre-leer' && ev.source) { var t = null; try { t = localStorage.getItem(KL); } catch (e) {} ev.source.postMessage({ r365: 'libre', id: d.id, datos: t }, ev.origin); }
+  });
+
   // Abierta en el navegador (aún no está en la pantalla de inicio): explica cómo añadirla, una vez
   var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
   var visto; try { visto = localStorage.getItem('r365-instalar-visto'); } catch (e) {}
